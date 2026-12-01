@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tetha — one file, every agent</title>
+<meta name="description" content="Tetha is an open-source MCP gateway and capability manager for AI coding agents. One tetha.yaml configures Claude Code, Cursor, Codex, Copilot, Gemini CLI and Windsurf.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='bf' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314b8a6'/%3E%3Cstop offset='1' stop-color='%230b4f4a'/%3E%3C/linearGradient%3E%3ClinearGradient id='wf' gradientUnits='userSpaceOnUse' x1='0' y1='9' x2='0' y2='32'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23d9fffa'/%3E%3C/linearGradient%3E%3CradialGradient id='kf' cx='38%' cy='32%' r='70%'%3E%3Cstop offset='0' stop-color='%23fff1c2'/%3E%3Cstop offset='.55' stop-color='%23ffd166'/%3E%3Cstop offset='1' stop-color='%23e0a100'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='11' fill='url(%23bf)'/%3E%3Crect x='.6' y='.6' width='38.8' height='38.8' rx='10.4' fill='none' stroke='%23fff' stroke-opacity='.18' stroke-width='1.2'/%3E%3Cg fill='none' stroke='%23063532' stroke-opacity='.35' transform='translate(.6 .9)'%3E%3Cpath d='M10 12.5h20' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M20 12.5v12.5c0 3.2 2.4 5 5.2 5 2.4 0 3.8-1.6 3.8-3.4' fill='none' stroke-width='4.2' stroke-linecap='round'/%3E%3C/g%3E%3Cg fill='none' stroke='url(%23wf)'%3E%3Cpath d='M10 12.5h20' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M20 12.5v12.5c0 3.2 2.4 5 5.2 5 2.4 0 3.8-1.6 3.8-3.4' fill='none' stroke-width='4.2' stroke-linecap='round'/%3E%3C/g%3E%3Ccircle cx='29.6' cy='27.2' r='3.9' fill='%23063532' fill-opacity='.22'/%3E%3Ccircle cx='29' cy='26.6' r='3.6' fill='url(%23kf)' stroke='%230b4f4a' stroke-width='1'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://tetha.dev/">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tetha">
+<meta property="og:title" content="Tetha — One file. Every agent. One tether.">
+<meta property="og:description" content="Open-source MCP gateway for AI coding agents. Declare skills, servers and policy once in tetha.yaml and Tetha configures Claude Code, Cursor, Codex, Copilot, Gemini CLI and Windsurf.">
+<meta property="og:url" content="https://tetha.dev/">
+<meta property="og:image" content="https://tetha.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tetha: One file. Every agent. One tether.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tethadev">
+<meta name="twitter:creator" content="@tethadev">
+<meta name="twitter:title" content="Tetha — One file. Every agent. One tether.">
+<meta name="twitter:description" content="Open-source MCP gateway for AI coding agents. One tetha.yaml for Claude Code, Cursor, Codex and more.">
+<meta name="twitter:image" content="https://tetha.dev/og.png">
+<meta name="twitter:image:alt" content="Tetha: One file. Every agent. One tether.">
+<meta name="theme-color" content="#0b4f4a">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tetha","url":"https://tetha.dev/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","description":"Open-source capability manager and MCP gateway for AI coding agents.","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://tetha.dev/og.png"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, modern, quietly confident; a tool that keeps its promise
+   IDEA: a night owl keeping watch, one pair of eyes over every agent
+   PICTURE: the live install run as a floating white console on a violet field, agents lighting up lime
+   COLOUR and TYPE: violet field, white, ink, lime signal, soft red only for errors; Sora + Inter + JetBrains Mono
+   LAYOUT: violet hero with console beside the title, soft rounded cards, generous white space, lime install band */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0b17);--ink:light-dark(#0b1f1d,#e6f6f3);--mute:light-dark(#56706c,#9db8b4);
+--line:light-dark(#dcebe8,#1f3633);--soft:light-dark(#edf5f4,#1f1b33);--card:light-dark(#f5faf9,#16132a);
+--blue:#0d9488;--deep:#0b1f1d;--org:#0d9488;--bad:#ff5d5d;--yel:#ffd166;--ok:light-dark(#139160,#3ddc97);--code:#0b1f1d;--sh:rgba(10,60,55,.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}button{font:inherit;cursor:pointer}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0;font-weight:800}
+h2{font-size:clamp(28px,4vw,44px)}h3{font-size:18px;line-height:1.25;font-weight:700}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,6vw,96px) max(5vw,16px)}
+.lead{color:var(--mute);max-width:60ch;margin:14px 0 0;font-size:17px;font-weight:500}
+:focus-visible{outline:3px solid var(--org);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:12px;border:1px solid var(--line);text-decoration:none;font-weight:800;box-shadow:0 10px 24px -10px rgba(10,60,55,.28);transition:transform .12s,box-shadow .12s;background:var(--card);color:var(--ink)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:0 12px 32px -10px rgba(10,60,55,.28)}.btn:active{transform:translate(2px,2px);box-shadow:0 7px 12px -10px rgba(10,60,55,.28)}
+.btn.org{background:var(--org);color:#fff}.btn.wht{background:var(--ink);color:var(--bg)}.btn.line{background:var(--card);color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 16px;box-shadow:0 10px 24px -10px rgba(10,60,55,.28)}
+.pill button{border:1px solid var(--line);border-radius:8px;background:var(--yel);color:#0b1f1d;min-height:36px;padding:0 14px;font-weight:800;font-size:13px}
+/* header */
+header{position:sticky;position:-webkit-sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:24px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-family:Sora,sans-serif;font-weight:800;font-size:21px;text-decoration:none}
+.nav nav{display:flex;gap:6px;margin:0 auto}
+.nav nav a{text-decoration:none;font-weight:700;font-size:15px;padding:8px 12px;border-radius:10px}.nav nav a:hover{background:var(--yel);color:#0b1f1d}
+.xbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}.xbtn:hover{background:var(--yel);color:#0b1f1d}
+.xlink{display:inline-flex;align-items:center;gap:6px}
+/* hero */
+.hero{background-color:var(--bg);background-image:radial-gradient(circle,var(--soft) 2.2px,transparent 2.6px);background-size:34px 34px;position:relative;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(40px,7.2vw,92px);letter-spacing:-.02em;line-height:1.04;max-width:13ch}
+.hero h1 em{font-style:normal;display:inline-block;background:var(--org);color:#fff;padding:.06em .16em .1em;line-height:1;border-radius:.12em;margin-top:.14em;transform:rotate(-1.5deg)}
+.hero p{font-size:clamp(17px,1.6vw,19px);color:var(--mute);font-weight:500;max-width:58ch;margin:22px 0 28px}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero .row{justify-content:flex-start!important}
+.hero .pill{margin-top:20px}
+@media(min-width:1001px){.hwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center}.hwrap .board{margin-top:0;grid-template-columns:minmax(0,1fr)}.hwrap .agents{border-left:0;border-top:1px solid var(--line);grid-template-columns:repeat(3,minmax(0,1fr))}.hwrap .run{min-height:250px}.hero h1{font-size:clamp(44px,5.6vw,80px)}}
+.board{margin-top:48px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);background:var(--code);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 48px -10px rgba(10,60,55,.28);overflow:hidden}
+.tbar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:2px solid #1f3633;color:#9db8b4;font-size:13px}
+.tbar i{width:12px;height:12px;border-radius:50%;background:#2f4a46}.tbar i:nth-child(1){background:var(--org)}.tbar i:nth-child(2){background:var(--yel)}.tbar i:nth-child(3){background:#3ddc97}
+.tbar button{margin-left:auto;background:var(--yel);border:0;color:#0b1f1d;border-radius:8px;min-height:32px;padding:0 12px;font-size:12px;font-weight:800}
+.run{padding:16px 18px;min-height:300px;color:#e3f5f2;font:13px/1.75 "JetBrains Mono",monospace;white-space:pre-wrap}
+.run .c{color:var(--yel)}.run .g{color:#3ddc97}.run .d{color:#86a19d}
+.agents{background:var(--yel);padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;border-left:1px solid var(--line)}
+.agents h4{grid-column:1/-1;margin:2px 2px 2px;font-size:13px;color:#0b1f1d;font-weight:800}
+.ag{font:inherit;text-align:left;cursor:pointer;width:100%;background:rgba(255,255,255,.45);border:1px dashed rgba(11,31,29,.25);border-radius:12px;padding:12px;color:#0b1f1d;transition:background .3s,transform .3s,box-shadow .3s}
+.ag b{display:block;font-size:14px;font-weight:800}.ag span{font-size:12px;font-weight:600;color:rgba(24,25,28,.6)}
+.ag.on{background:#fff;border:2px solid #0b1f1d;box-shadow:0 9px 20px -10px rgba(10,60,55,.28)}.ag.on span{color:#0d9488}
+.ag .lk{float:right;width:22px;height:22px;opacity:.3}.ag.on .lk{opacity:1;color:#0d9488}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ag,.btn{transition:none}}
+/* timeline */
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:36px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:st}
+.steps li button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);padding:16px 18px;transition:transform .12s}
+.steps li button[aria-current=true]{background:var(--yel);color:#0b1f1d;box-shadow:0 11px 28px -10px rgba(10,60,55,.28);transform:translate(-2px,-2px)}
+.steps b{display:block;font-family:Sora;font-size:17px;font-weight:700}
+.steps span{display:block;color:inherit;opacity:.75;font-size:15px;margin-top:4px}
+.stick{position:sticky;top:100px;background:var(--code);color:#e3f5f2;border:1px solid var(--line);border-radius:16px;padding:22px;min-height:260px;box-shadow:0 14px 40px -10px rgba(10,60,55,.28)}
+.stick small{display:inline-block;background:var(--yel);color:#0b1f1d;font-weight:800;margin-bottom:14px;font-family:"JetBrains Mono";font-size:12px;padding:3px 10px;border-radius:6px}
+.stick pre{margin:0;white-space:pre-wrap;line-height:1.75}
+/* playground */
+.pg{background:var(--card);border-block:1px solid var(--line)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:26px 0 16px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink);min-height:40px;padding:0 14px;font-size:14px;font-weight:700}.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ghost{border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:700}
+.ghost:hover{background:var(--yel);color:#0b1f1d}
+.grid2{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:20px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 32px -10px rgba(10,60,55,.28)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px;font-weight:800}
+textarea{width:100%;min-height:520px;flex:1;border:0;resize:vertical;padding:16px;background:var(--code);color:#e3f5f2;font:14px/1.65 "JetBrains Mono",monospace;tab-size:2}
+textarea:focus{outline:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px}
+.stats>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stats>div:nth-child(1){background:var(--yel);color:#0b1f1d}.stats>div:nth-child(1) span{color:#0b1f1d}
+.stats b{display:block;font-family:Sora;font-size:24px;font-weight:800;line-height:1.15}.stats span{font-size:13px;color:var(--mute);font-weight:600}
+.meter{height:8px;background:var(--soft);border-radius:4px;margin-top:6px;overflow:hidden;border:1px solid var(--line)}.meter i{display:block;height:100%;background:var(--ok)}
+.tabs{display:flex;gap:6px;padding:0 14px;overflow-x:auto;border-block:1px solid var(--line)}
+.tabs button{flex:none;border:0;background:transparent;color:var(--mute);min-height:44px;padding:0 12px;font-weight:800;font-size:14px;border-bottom:4px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--org)}
+.files{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px}
+.files button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:34px;padding:0 10px;font:12.5px "JetBrains Mono",monospace;overflow-wrap:anywhere;text-align:left}
+.files button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.prev{margin:0 14px;padding:14px;background:var(--code);color:#e3f5f2;border-radius:10px;max-height:300px;min-height:180px;overflow:auto;white-space:pre}
+.lint{list-style:none;margin:0;padding:10px 16px 16px;font-size:14px;font-weight:600;max-height:200px;overflow:auto}
+.lint li{display:flex;gap:10px;padding:5px 0}
+.dot{flex:none;width:12px;height:12px;border-radius:3px;margin-top:5px;border:1px solid var(--line)}
+.e .dot{background:var(--bad)}.w .dot{background:var(--yel)}.o .dot{background:#3ddc97}
+.note{font-size:13px;color:var(--mute);margin-top:14px;font-weight:500}
+/* monitor */
+.mon{margin-top:44px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--soft);white-space:nowrap}
+th{font-weight:800;font-size:13px;background:var(--card);border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.st{font-size:12px;font-weight:800;padding:2px 9px;border-radius:6px;border:1px solid var(--line)}
+.st.ok{background:#3ddc97;color:#0b1f1d}.st.err{background:var(--bad);color:#fff}.st.blk{background:var(--ink);color:var(--bg)}
+#log tr{cursor:pointer}#log tr:hover td{background:var(--yel);color:#0b1f1d}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
+.bx{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.bx:hover{transform:translate(-3px,-3px);box-shadow:0 12px 32px -10px rgba(10,60,55,.28)}
+.bx p{margin:0;color:var(--mute);font-size:15px;font-weight:500}
+.bx svg{width:34px;height:34px;color:var(--org);margin-bottom:4px}
+.bx.big{grid-column:span 2;background:#0d9488;color:#fff}.bx.big p{color:rgba(255,255,255,.88)}.bx.big svg{color:var(--yel)}
+.bx.org{grid-column:span 2;background:var(--org);color:#fff}.bx.org p{color:rgba(255,255,255,.92)}.bx.org svg{color:var(--yel)}
+.bento .bx:nth-child(4),.bento .bx:nth-child(7){background:var(--yel);color:#0b1f1d}.bento .bx:nth-child(4) p,.bento .bx:nth-child(7) p{color:#2f4a46}.bento .bx:nth-child(4) svg,.bento .bx:nth-child(7) svg{color:#0b1f1d}
+.tag{align-self:flex-start;font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;background:var(--ink);color:var(--bg)}
+.big .tag,.org .tag{background:#fff;color:#0b1f1d}
+.try{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding:0 14px;align-self:flex-start;border:2px solid currentColor;border-radius:10px;background:transparent;color:inherit;font-weight:800;min-height:42px}
+.bx .try{margin-top:12px}
+.cmp{margin-top:20px}.cmp td:nth-child(2),.cmp td:nth-child(3){white-space:normal}
+.yes{color:var(--ok);font-weight:800}.no{color:var(--mute)}
+/* try terminal */
+.termw{background:var(--code);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:28px;color:#e3f5f2;box-shadow:0 16px 48px -10px rgba(10,60,55,.28)}
+.tout{padding:18px;height:420px;overflow:auto;font:13.5px/1.7 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.tout .c{color:var(--yel)}.tout .g{color:#3ddc97}.tout .r{color:#ff8d8d}.tout .y{color:var(--yel)}.tout .d{color:#86a19d}
+.tin{display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:2px solid #1f3633}
+.tin b{color:var(--yel);font-family:"JetBrains Mono"}
+.tin input{flex:1;background:transparent;border:0;color:#fff;font:16px "JetBrains Mono",monospace;min-height:40px}
+.tin input:focus{outline:none}
+.tin button{border:0;border-radius:10px;background:var(--org);color:#fff;font-weight:800;min-height:40px;padding:0 16px}
+.sugg{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.sugg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font:13px "JetBrains Mono",monospace}
+.sugg button:hover{background:var(--yel);color:#0b1f1d}
+/* install */
+.inst{background:var(--yel);color:#0b1f1d;border-block:1px solid var(--line)}
+.inst .lead{color:#2f4a46}
+.inst .btn.wht{background:#0b1f1d;color:#fff;border-color:#0b1f1d}.inst .btn.line{background:#fff;color:#0b1f1d;border-color:#0b1f1d}
+.inst .btn{box-shadow:0 10px 24px -10px rgba(10,60,55,.28)}
+.instrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+.os{display:inline-flex;flex-wrap:wrap;border:2px solid #0b1f1d;border-radius:12px;overflow:hidden;margin:26px 0 14px;background:#fff}
+.os button{border:0;border-right:2px solid #0b1f1d;background:transparent;color:#0b1f1d;min-height:42px;padding:0 15px;font-weight:700}.os button:last-child{border-right:0}
+.os button[aria-pressed=true]{background:#0b1f1d;color:#fff}
+.inst pre{background:#0b1f1d;border-radius:12px;padding:18px;color:#fff;margin:0;line-height:1.8;border:2px solid #0b1f1d}
+.cmds{list-style:none;margin:0;background:#fff;border:2px solid #0b1f1d;border-radius:16px;padding:4px 18px;box-shadow:0 12px 32px -10px rgba(10,60,55,.28)}
+.cmds li{border-bottom:1px solid #edf5f4}.cmds li:last-child{border-bottom:0}
+.cmds button{display:flex;gap:14px;width:100%;text-align:left;background:transparent;border:0;color:#0b1f1d;padding:12px 0;font-size:15px;align-items:baseline}
+.cmds code{flex:none;width:11.5em;font-weight:600;color:#0d9488}
+.cmds button:hover code{text-decoration:underline}
+.cmds button i{margin-left:auto;font-style:normal;font-weight:800;font-size:12px;flex:none;background:var(--org);color:#fff;border-radius:6px;padding:2px 8px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--mute);font-size:14px;font-weight:600}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;border:1px solid var(--line)}
+.toast.on{opacity:1}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet[hidden]{display:none}
+.sbg{position:absolute;inset:0;background:rgba(19,20,22,.55)}
+.scard{position:relative;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;width:min(760px,100%);max-height:88vh;overflow:auto;padding:22px;box-shadow:0 16px 48px -10px rgba(10,60,55,.28)}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.sh h3{font-size:21px}
+.sdesc{color:var(--mute);margin:0 0 16px;font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.inp{flex:1;min-width:140px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;padding:0 12px;font:16px Inter,sans-serif}
+textarea.inp{min-height:120px;padding:10px 12px;font:13px/1.5 "JetBrains Mono",monospace;width:100%;resize:vertical}
+select.inp{flex:0 1 auto}
+.act{border:1px solid var(--line);border-radius:10px;background:#0d9488;color:#fff;font-weight:800;min-height:44px;padding:0 16px}
+.act.o{background:var(--org)}.act.l{background:var(--card);color:var(--ink)}
+.res{background:var(--code);color:#e3f5f2;border-radius:10px;padding:14px;margin:10px 0 0;max-height:300px;overflow:auto;white-space:pre-wrap;font:13px/1.6 "JetBrains Mono",monospace}
+.list{list-style:none;padding:0;margin:8px 0}
+.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--soft);flex-wrap:wrap}
+.list li div{flex:1;min-width:180px}.list small{display:block;color:var(--mute)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.kpi div:first-child{background:var(--yel);color:#0b1f1d}.kpi div:first-child span{color:#0b1f1d}
+.kpi b{display:block;font-family:Sora;font-size:22px;font-weight:800}.kpi span{font-size:13px;color:var(--mute);font-weight:600}
+.badge{font-size:12px;font-weight:800;padding:3px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card)}
+.badge.g{background:#3ddc97;color:#0b1f1d}.badge.r{background:var(--bad);color:#fff}.badge.y{background:var(--yel);color:#0b1f1d}
+.verdict{font-family:Sora;font-size:19px;font-weight:800;margin:12px 0 0}
+input[type=range]{width:100%;accent-color:var(--org);min-height:44px}
+@media(max-width:1000px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.instrow,.tl{grid-template-columns:minmax(0,1fr)}.stick{position:static}}
+@media(max-width:760px){.nav nav{display:none}.nav{justify-content:space-between}.board{grid-template-columns:minmax(0,1fr);box-shadow:0 12px 32px -10px rgba(10,60,55,.28)}.agents{border-left:0;border-top:1px solid var(--line)}.run{min-height:230px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cmds button{flex-wrap:wrap;gap:4px 10px}.cmds button code{flex:1;width:auto}.cmds button i{order:1}.cmds button span{order:2;width:100%}
+.bento{grid-template-columns:minmax(0,1fr)}.bx.big,.bx.org{grid-column:auto}textarea{min-height:360px}table{font-size:13px}.hide-s{display:none}.pill code{font-size:12px}
+.scard{border-radius:18px 18px 0 0;max-height:92vh;align-self:flex-end;box-shadow:none}.sheet{padding:0}.kpi b{font-size:17px}.kpi div{padding:9px}.kpi span{font-size:12px}.tout{height:340px}.termw,.panel{box-shadow:0 10px 24px -10px rgba(10,60,55,.28)}.termw{box-shadow:0 11px 28px -10px rgba(10,60,55,.28)}}
+/* added: menu, badges, views, docs, registry, roadmap, faq, before/after, footer */
+.menu{display:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;width:46px;height:46px;font-weight:900;font-size:20px;line-height:1}
+#mnav{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 16px;display:grid;gap:4px}
+#mnav[hidden]{display:none}
+#mnav a{padding:12px;border-radius:10px;text-decoration:none;font-weight:800;font-size:17px}
+#mnav a:hover,#mnav a[aria-current]{background:var(--yel);color:#0b1f1d}
+.nav nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.lb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:3px 10px;font-size:13px;font-weight:800;text-decoration:none;color:var(--ink)}
+.lb i{font-style:normal;font-weight:600;color:var(--mute)}
+.vhead{border-bottom:1px solid var(--line);background-color:var(--bg);background-image:radial-gradient(circle,var(--soft) 2.2px,transparent 2.6px);background-size:34px 34px}
+.vhead h1{font-size:clamp(34px,5.4vw,60px)}
+.crumb{margin:0 0 14px;font-weight:700;color:var(--mute)}.crumb a{color:var(--ink)}
+.dgrid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;align-items:start}
+.toc{position:sticky;top:100px;display:grid;gap:2px;border-left:3px solid var(--line);padding-left:6px}
+.toc a{text-decoration:none;font-weight:700;padding:8px 10px;border-radius:8px;font-size:15px}.toc a:hover{background:var(--yel);color:#0b1f1d}
+.dbody{max-width:780px}
+.dbody h2{font-size:clamp(24px,3vw,32px);margin:52px 0 14px;scroll-margin-top:96px}.dbody h2:first-child{margin-top:0}
+.dbody p,.dbody li{font-size:16.5px}
+.dbody table,.view table{border:1px solid var(--line);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden;margin:14px 0;background:var(--card)}
+.view td{white-space:normal;vertical-align:top}.view td code{overflow-wrap:anywhere}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--soft)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;font-weight:800;color:var(--mute)}}
+.qs{padding-left:22px}.qs li{margin-bottom:18px}
+.code{position:relative;margin-top:10px}.code pre{background:var(--code);color:#e3f5f2;border-radius:12px;padding:14px 16px;padding-right:80px;margin:0;font-size:13.5px;line-height:1.7}
+.cp{position:absolute;top:8px;right:8px;border:0;border-radius:8px;background:var(--yel);color:#0b1f1d;font-weight:800;font-size:12px;min-height:32px;padding:0 10px}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.cardx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}.cardx p{margin:8px 0 0;color:var(--mute);font-weight:500}
+.ticks{padding-left:0;list-style:none}.ticks li{padding:8px 0 8px 30px;position:relative;font-weight:500}.ticks li::before{content:"✓";position:absolute;left:0;top:6px;width:22px;height:22px;border-radius:6px;background:#3ddc97;color:#0b1f1d;font-weight:900;font-size:13px;display:grid;place-items:center;border:1px solid var(--line)}
+.skgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.sk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.skh{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.skh b{font-family:Sora;font-size:16px}
+.sk p{margin:0;color:var(--mute);font-weight:500}.sk>code{font-size:12.5px;color:var(--mute)}
+.tools{display:flex;gap:6px;flex-wrap:wrap}.tools span{font:12px "JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.bad{color:var(--bad);font-weight:700}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.rc{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}.rc ul{margin:10px 0 0;padding-left:18px}.rc li{margin:6px 0;font-weight:500}
+.rc0{background:#3ddc97;color:#0b1f1d}.rc1{background:var(--yel);color:#0b1f1d}
+.rel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);margin-top:14px}
+.relh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.relb{white-space:pre-wrap;font:14px/1.6 Inter,sans-serif;margin:10px 0}
+.faqw{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:start}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:12px}
+.faq summary{cursor:pointer;padding:16px 18px;font-weight:800;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-weight:900;font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}.faq details[open]{background:var(--yel);color:#0b1f1d}
+.faq p{margin:0;padding:0 18px 16px;font-weight:500}
+.ba{background:var(--card);border-block:1px solid var(--line)}
+.bagrid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px;align-items:stretch;margin-top:28px}
+.bacol{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);box-shadow:0 12px 32px -10px rgba(10,60,55,.28)}
+.bah{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.bah b{font-weight:800}
+.bafiles{display:grid;gap:8px}.bf{display:flex;justify-content:space-between;gap:10px;border:2px dashed var(--soft);border-radius:10px;padding:8px 10px;font-size:13px}.bf code{overflow-wrap:anywhere}.bf span{color:var(--org);font-weight:800;white-space:nowrap}
+.baarrow{display:grid;place-items:center;font-family:Sora;font-size:40px;font-weight:800;color:var(--org)}
+#baYaml{max-height:none;height:calc(100% - 44px)}
+footer.foot{border-top:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:28px}
+.fgrid h4{margin:0 0 10px;font-size:13px;color:var(--mute);font-weight:800}
+.fgrid a{display:block;padding:6px 0;text-decoration:none;font-weight:700}.fgrid a:hover{text-decoration:underline}
+.fgrid p{color:var(--mute);margin:12px 0 0;font-weight:500;max-width:34ch}
+.fbot{margin-top:28px;padding-top:18px;border-top:1px solid var(--soft);color:var(--mute);font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:1000px){.dgrid{grid-template-columns:minmax(0,1fr)}.toc{position:static;display:flex;flex-wrap:wrap;border-left:0;padding:0}.skgrid,.road{grid-template-columns:repeat(2,minmax(0,1fr))}.faqw{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.menu{display:inline-grid;place-items:center}.header-r{gap:8px}.bagrid{grid-template-columns:minmax(0,1fr)}.baarrow{transform:rotate(90deg);font-size:30px}.cards3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.skgrid,.road{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fgrid>div:first-child{grid-column:1/-1}}
+.fgrid a.fx{display:inline-block;padding:6px 0}.fgrid a.fx:hover{opacity:.7}
+@media(max-width:600px){
+.cmpt thead{display:none}
+.cmpt tr{display:block;padding:14px 16px;border-bottom:1px solid var(--soft)}
+.cmpt tr:last-child{border-bottom:0}
+.cmpt td{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:3px 0;border:0;white-space:normal}
+.cmpt td:first-child{display:block;font-size:17px;padding-bottom:6px}
+.cmpt td[data-l]::before{content:attr(data-l);font-size:13px;font-weight:800;color:var(--mute)}}
+footer.foot .wrap{display:block}
+.fgrid .logo{gap:8px}
+@media(min-width:1001px){.bento .bx:nth-child(7),.bento .bx:nth-child(8){grid-column:span 2}}
+.ficons{display:flex;gap:18px;align-items:center;padding:6px 0}.ficons a.fx{padding:0}
+
+/* ---- tetha theme overrides ---- */
+body{font-family:Inter,system-ui,sans-serif}
+h1,h2,h3{letter-spacing:-.02em;font-weight:700}
+.btn,.pill,.panel,.termw,.board,.scard,.bacol,.cmds,.stick,.bx,.sk,.rc,.rel,.cardx,.faq details{border-radius:20px}
+.btn{border-radius:999px;border:0;font-weight:700}.btn:hover{transform:translateY(-1px)}.btn:active{transform:none}
+.btn.org{background:#0d9488;color:#fff}.btn.wht{background:#0b1f1d;color:#fff}.btn.line{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+header{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.logo{font-family:Sora,sans-serif;font-weight:700;letter-spacing:-.03em;gap:10px;align-items:center}
+.fgrid a.logo{display:flex;align-items:center;padding:0;font-size:20px}
+.logo svg{flex:none;display:block}
+.nav nav a:hover{background:var(--soft);color:var(--ink)}.nav nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.menu{border:1px solid var(--line);border-radius:14px}
+.hero{background:#0b4f4a;background-image:radial-gradient(70% 60% at 85% 10%,rgba(255,209,102,.18),transparent 60%),radial-gradient(circle,rgba(255,255,255,.09) 1.4px,transparent 1.8px);background-size:auto,30px 30px;color:#fff;border-bottom:0}
+.hero h1{color:#fff;letter-spacing:-.035em}
+.hero h1 em{background:#ffd166;color:#0b1f1d;border-radius:16px;transform:rotate(-2deg)}
+.hero p{color:rgba(255,255,255,.84)}.hero p code{color:#fff}
+.hero .btn.wht{background:#fff;color:#0a5c55}.hero .btn.line{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);box-shadow:none}
+.hero .pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;box-shadow:none}.hero .pill code{color:#fff}
+.hero .pill button{background:#ffd166;color:#0b1f1d;border:0}
+.hero .lb{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff}.hero .lb i{color:rgba(255,255,255,.7)}
+.board{border:1px solid rgba(255,255,255,.18);box-shadow:0 40px 80px -30px rgba(3,30,27,.7)}
+.agents{background:#effaf8;border-left:1px solid var(--line)}.agents h4{color:#0b1f1d}
+.ag{background:#fff;border:1px dashed #c5e3de}.ag.on{border:1px solid #0b1f1d;box-shadow:0 8px 18px -10px rgba(10,60,55,.5);background:#ffd166}.ag.on span{color:#0b1f1d}.ag.on .lk{color:#0b1f1d}
+.tbar button{background:#ffd166}
+.run .c{color:#ffd166}.run .g{color:#3ddc97}
+.steps li button{border-radius:16px}
+.steps li button[aria-current=true]{background:#0d9488;color:#fff;transform:none}
+.stick small{background:#ffd166}
+.pg,.ba{background:var(--card);border-block:1px solid var(--line)}
+.stats>div:nth-child(1){background:#0d9488;color:#fff;border-color:#0d9488}.stats>div:nth-child(1) span{color:rgba(255,255,255,.85)}
+.seg{border-radius:999px;padding:3px;gap:2px}.seg button{border-right:0;border-radius:999px}
+.ghost,.act,.inp,.files button,.sugg button,.try,.cp,.tbar button,.pill button,.os,.os button{border-radius:999px}
+.inp{border-radius:14px}textarea.inp{border-radius:14px}
+.tabs button[aria-selected=true]{border-bottom-color:#0d9488}
+.files button[aria-current=true]{background:#0d9488;color:#fff;border-color:#0d9488}
+.bx{border:1px solid var(--line)}.bx:hover{transform:translateY(-3px)}
+.bx svg{color:#0d9488}
+.bx.big{background:#0b1f1d}.bx.big svg{color:#ffd166}
+.bx.org{background:#0d9488}.bx.org svg{color:#ffd166}
+.bento .bx:nth-child(4),.bento .bx:nth-child(7){background:#ffd166}
+.try{border:1px solid currentColor}
+.st{border:0}.badge{border:1px solid var(--line)}
+.inst{background:#ffd166;border-block:0}
+.inst .btn.wht{background:#0b1f1d;color:#fff}.inst .btn.line{background:transparent;border:1px solid #0b1f1d;color:#0b1f1d}
+.os{border:1px solid #0b1f1d;padding:3px;gap:2px}.os button{border-right:0}
+.cmds{border:1px solid rgba(11,31,29,.15)}.cmds code{color:#0d9488}.cmds button i{background:#0d9488}
+.termw{border:0}.tout .c,.tout .y,.tin b{color:#ffd166}.tin button{background:#0d9488}
+.sugg button:hover,.ghost:hover,#log tr:hover td{background:var(--soft);color:var(--ink)}
+.faq details[open]{background:#effaf8;color:#0b1f1d}
+.rc0{background:#ffd166;color:#0b1f1d}.rc1{background:#0d9488;color:#fff}
+.vhead{background:#0b4f4a;background-image:radial-gradient(circle,rgba(255,255,255,.09) 1.4px,transparent 1.8px);background-size:30px 30px;color:#fff;border-bottom:0}
+.vhead .lead,.vhead .crumb{color:rgba(255,255,255,.8)}.vhead .crumb a{color:#fff}
+.toc{border-left:2px solid var(--line)}.toc a:hover{background:var(--soft);color:var(--ink)}
+.ticks li::before{background:#ffd166;border:0}
+.bf{border:1px dashed var(--line)}.bf span{color:#0d9488}.baarrow{color:#0d9488}
+.scard{box-shadow:0 40px 90px -30px rgba(5,40,36,.55)}
+.cp{background:#ffd166}
+.kpi div:first-child{background:#0d9488;color:#fff}.kpi div:first-child span{color:rgba(255,255,255,.85)}
+.badge.g{background:#d9f8ea;color:#0d6b47}.badge.y{background:#fff4d6;color:#7a5600}
+@media(max-width:760px){.agents{border-top:1px solid var(--line)}}
+.pill.ca{margin-top:10px;max-width:100%;flex-wrap:nowrap}.pill.ca code{word-break:break-all;font-size:13px}
+.calbl{flex:none;background:#0b1f1d;color:#ffd166;font-weight:800;font-size:12px;border-radius:999px;padding:5px 10px;margin-left:-8px}
+.fca{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.fca b{font-size:13px}.fca code{font-size:12px;word-break:break-all}.fca .cp{position:static;min-height:32px}
+@media(max-width:600px){.pill.ca code{font-size:11px}}
+.fmail{display:block;margin-top:8px;font-size:14px;color:inherit;opacity:.8;text-decoration:none}.fmail:hover{opacity:1;text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="logo" href="#top" aria-label="Tetha home">
+      <svg width="34" height="34"  aria-hidden="true"   viewBox="0 0 40 40"><defs><linearGradient id="bT1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0b4f4a"/></linearGradient><linearGradient id="wT1" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="32"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9fffa"/></linearGradient><radialGradient id="kT1" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff1c2"/><stop offset=".55" stop-color="#ffd166"/><stop offset="1" stop-color="#e0a100"/></radialGradient></defs><rect width="40" height="40" rx="11" fill="url(#bT1)"/><rect x=".6" y=".6" width="38.8" height="38.8" rx="10.4" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.2"/><g fill="none" stroke="#063532" stroke-opacity=".35" transform="translate(.6 .9)"><path d="M10 12.5h20" stroke-width="4.2" stroke-linecap="round"/><path d="M20 12.5v12.5c0 3.2 2.4 5 5.2 5 2.4 0 3.8-1.6 3.8-3.4" fill="none" stroke-width="4.2" stroke-linecap="round"/></g><g fill="none" stroke="url(#wT1)"><path d="M10 12.5h20" stroke-width="4.2" stroke-linecap="round"/><path d="M20 12.5v12.5c0 3.2 2.4 5 5.2 5 2.4 0 3.8-1.6 3.8-3.4" fill="none" stroke-width="4.2" stroke-linecap="round"/></g><circle cx="29.6" cy="27.2" r="3.9" fill="#063532" fill-opacity=".22"/><circle cx="29" cy="26.6" r="3.6" fill="url(#kT1)" stroke="#0b4f4a" stroke-width="1"/></svg>
+      tetha
+    </a>
+    <nav aria-label="Main">
+      <a href="#docs">Docs</a><a href="#skills">Skills</a><a href="#playground">Playground</a><a href="#changelog">Changelog</a><a href="#install">Install</a>
+    </nav>
+    <div class="header-r" style="display:flex;gap:10px;align-items:center"><a class="btn org" href="#install" style="min-height:42px;padding:0 18px">Get started</a><button class="menu" id="menuBtn" aria-expanded="false" aria-controls="mnav" aria-label="Menu">☰</button></div>
+  </div>
+  <nav id="mnav" hidden aria-label="Mobile"><a href="#docs">Docs</a><a href="#skills">Skills</a><a href="#playground">Playground</a><a href="#try">Terminal</a><a href="#changelog">Changelog</a><a href="#security">Security</a><a href="#faq">FAQ</a><a href="#install">Install</a></nav>
+</header>
+
+<main id="home">
+<section class="hero band" id="top">
+  <div class="wrap hwrap"><div class="htxt">
+    <h1>One file. Every agent. <em>One tether.</em></h1>
+    <p>Declare skills, MCP servers, rules, hooks and policy once in <code>tetha.yaml</code>. Tetha locks them, writes native config for Claude Code, Cursor, Codex, VS Code Copilot, Gemini CLI and Windsurf, and serves only the tools your skills actually use.</p>
+    <div class="cta"><a class="btn wht" href="#install">Install Tetha</a><a class="btn line" href="#playground">Open the playground</a></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><a class="btn line" data-x href="https://x.com/tethadev" target="_blank" rel="noopener" style="min-height:42px"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M17.75 3h3.07l-6.71 7.67L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.18-8.2L2 3h6.33l4.38 5.79L17.75 3zm-1.08 16.18h1.7L7.4 4.73H5.58l11.09 14.45z"/></svg> Follow <span class="x-handle">@tethadev</span></a></div>
+    <div class="pill"><code id="heroCmd">curl -fsSL https://tetha.dev/install | sh</code><button data-copy="heroCmd">Copy</button></div>
+    <div class="badges" id="badges"><span class="lb"><i>license</i> MIT</span><span class="lb"><i>agents</i> 6 supported</span><span class="lb"><i>telemetry</i> none</span></div>
+    </div>
+
+    <div class="board" aria-label="Simulated tetha install run">
+      <div>
+        <div class="tbar"><i></i><i></i><i></i><span class="mono">~/my-app</span><button id="replay">Replay</button></div>
+        <div class="run" id="run" aria-live="off"></div>
+      </div>
+      <div class="agents" id="agentGrid"><h4>Agents connected to tetha.yaml</h4></div>
+    </div>
+  </div>
+</section>
+
+<section class="band ba" id="why">
+  <div class="wrap">
+    <h2>Before Tetha, after Tetha</h2>
+    <p class="lead">The same setup for all six supported agents. Numbers are computed live from the starter config in the playground.</p>
+    <div class="bagrid">
+      <div class="bacol"><div class="bah"><span class="badge r">Before</span><b id="baL"></b></div><div class="bafiles" id="baFiles"></div></div>
+      <div class="baarrow" aria-hidden="true">→</div>
+      <div class="bacol"><div class="bah"><span class="badge g">After</span><b id="baR"></b></div><pre class="res" id="baYaml" style="margin:0"></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>How Tetha works</h2>
+    <p class="lead">Five moves from a blank repo to every agent running the same audited capabilities. Pick a step to see the command.</p>
+    <div class="tl">
+      <ol class="steps" id="steps"></ol>
+      <div class="stick"><small id="stepLabel"></small><pre id="stepCode"></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="band pg" id="playground">
+  <div class="wrap">
+    <h2>Playground: see exactly what Tetha writes</h2>
+    <p class="lead">Edit the config. Every agent file, the lockfile and a lint report regenerate as you type, entirely in your browser.</p>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Mode"><button data-mode="gateway" aria-pressed="true">gateway</button><button data-mode="passthrough" aria-pressed="false">passthrough</button><button data-mode="wrap" aria-pressed="false">wrap</button></div>
+      <div class="seg" role="group" aria-label="Presets"><button data-preset="starter" aria-pressed="true">Starter</button><button data-preset="team" aria-pressed="false">Team</button><button data-preset="broken" aria-pressed="false">Broken</button></div>
+      <button class="ghost" id="undo">Undo</button><button class="ghost" id="copyYaml">Copy YAML</button>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="ph"><span class="mono">tetha.yaml</span><span id="parseState">parsed</span></div>
+        <textarea id="yaml" spellcheck="false" aria-label="tetha.yaml editor"></textarea>
+      </div>
+      <div class="panel">
+        <div class="stats">
+          <div><b id="sSkills">0</b><span>skills</span></div>
+          <div><b id="sTools">0</b><span>tools exposed</span></div>
+          <div><b id="sFiles">0</b><span>files written</span></div>
+          <div><b id="sBudget">0</b><span>est. tokens</span><div class="meter"><i id="sMeter" style="width:0"></i></div></div>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Agents"></div>
+        <div class="files" id="files"></div>
+        <pre class="prev" id="prev"></pre>
+        <div class="ph" style="border-bottom:0;margin-top:6px"><span>Lint</span><button class="ghost" id="copyFile" style="min-height:36px">Copy file</button></div>
+        <ul class="lint" id="lint"></ul>
+      </div>
+    </div>
+    <p class="note">Sample config for illustration. Token figures are estimates (about 150 tokens per exposed tool schema).</p>
+
+    <div class="mon">
+      <div class="bar" style="justify-content:space-between;margin-top:0">
+        <h3>Activity monitor</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="seg" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="err" aria-pressed="false">Errors</button><button data-f="blk" aria-pressed="false">Blocked</button></div>
+          <button class="ghost" id="pause">Pause</button>
+        </div>
+      </div>
+      <div class="panel scroll"><table><thead><tr><th>Time</th><th>Agent</th><th>Call</th><th>Status</th><th class="num">ms</th><th class="num hide-s">tokens</th></tr></thead><tbody id="log"></tbody></table></div>
+      <p class="note">Simulated stream built from the config above. The real stream runs on your machine: <code>tetha ui</code> at localhost:5912.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <h2>Every capability, one promise</h2>
+    <p class="lead">The essentials of a capability manager, plus the pieces teams kept asking for: reproducibility, policy and cost control.</p>
+    <div class="bento" id="bento"></div>
+    <h3 style="margin-top:60px">Tetha versus hand-managed agent configs</h3>
+    <div class="panel cmp"><table class="cmpt"><thead><tr><th>Need</th><th>Hand-managed</th><th>Tetha</th></tr></thead><tbody id="cmp"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap faqw">
+    <div><h2>Questions</h2><p class="lead">Still unsure? Ask on <a data-x href="https://x.com/" target="_blank" rel="noopener">X</a> anytime.</p></div>
+    <div class="faq">
+      <details><summary>Is Tetha free?</summary><p>Yes. Tetha is open source under the MIT license. There is no paid tier and no account.</p></details>
+      <details><summary>Which agents does it support?</summary><p>Claude Code, Cursor, Codex, VS Code Copilot, Gemini CLI and Windsurf today. See <a href="#docs">Docs</a> for exact file paths, and the <a href="#changelog">roadmap</a> for what is next.</p></details>
+      <details><summary>What do I need to run it?</summary><p>Node.js 18 or newer on macOS, Linux or Windows. Nothing runs in the cloud.</p></details>
+      <details><summary>How is this different from editing mcp.json myself?</summary><p>You write one file instead of six formats, skills are pinned in a lockfile, secrets stay out of config, and the gateway hides tools no skill uses and enforces your policy.</p></details>
+      <details><summary>Does Tetha send my code or data anywhere?</summary><p>No. There is no telemetry. Read the <a href="#security">security page</a> for details.</p></details>
+      <details><summary>Will it overwrite my existing config?</summary><p><code>tetha init</code> imports what you have, and <code>tetha install</code> keeps a backup so <code>tetha rollback</code> can restore it. Use wrap mode to leave the repo untouched.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="try">
+  <div class="wrap">
+    <h2>Try every command right here</h2>
+    <p class="lead">A working Tetha shell that runs against the config in the playground. Type <code>help</code>, tap a suggestion, or tap any command in the install section.</p>
+    <div class="termw">
+      <div class="tout" id="tout" aria-live="polite"></div>
+      <form class="tin" id="tform"><b>$</b><input id="tcmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command" placeholder="tetha doctor"><button>Run</button></form>
+    </div>
+    <div class="sugg" id="sugg"></div>
+  </div>
+</section>
+
+<section class="band inst" id="install">
+  <div class="wrap instrow">
+    <div>
+      <h2>Install in one line</h2>
+      <p class="lead">One command installs the CLI on macOS, Linux or Windows. Requires Node.js 18 or newer.</p>
+      <div class="os" role="group" aria-label="Operating system"><button data-os="unix" aria-pressed="true">macOS / Linux</button><button data-os="win" aria-pressed="false">Windows</button><button data-os="npm" aria-pressed="false">npm</button><button data-os="brew" aria-pressed="false">Homebrew</button></div>
+      <pre><code id="instCmd"></code></pre>
+      <div class="cta" style="justify-content:flex-start;margin-top:16px"><button class="btn wht" data-copy="instCmd" >Copy command</button><button class="btn line" style="background:transparent" data-run="quickstart">Run quick start</button></div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:14px">Core commands</h3>
+      <ul class="cmds" id="cmds"></ul>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="view" id="v-docs" hidden>
+  <section class="band vhead"><div class="wrap"><p class="crumb"><a href="#top">Home</a> / Docs</p><h1>Tetha documentation</h1><p class="lead">Everything you need to go from zero to every agent sharing one config. Commands work once the CLI is installed.</p></div></section>
+  <section class="band doc"><div class="wrap dgrid">
+    <nav class="toc" aria-label="On this page"><a href="#docs" data-jump="d-quick">Quick start</a><a href="#docs" data-jump="d-yaml">tetha.yaml reference</a><a href="#docs" data-jump="d-modes">Modes</a><a href="#docs" data-jump="d-agents">Supported agents</a><a href="#docs" data-jump="d-cmds">Commands</a><a href="#docs" data-jump="d-policy">Policy and budget</a><a href="#docs" data-jump="d-secrets">Secrets</a></nav>
+    <div class="dbody">
+      <h2 id="d-quick">Quick start</h2>
+      <ol class="qs"><li><b>Install the CLI.</b> Requires Node.js 18 or newer.<div class="code"><pre id="dq1"></pre><button class="cp" data-copy="dq1">Copy</button></div></li>
+      <li><b>Create tetha.yaml.</b> <code>tetha init</code> reads any existing <code>.mcp.json</code>, <code>.cursor/mcp.json</code> or <code>.vscode/mcp.json</code> and drafts the file for you.<div class="code"><pre id="dq2">cd my-app
+tetha init</pre><button class="cp" data-copy="dq2">Copy</button></div></li>
+      <li><b>Check it, then install.</b><div class="code"><pre id="dq3">tetha doctor
+tetha install</pre><button class="cp" data-copy="dq3">Copy</button></div></li>
+      <li><b>Open your agent.</b> Each agent now starts <code>tetha mcp</code>, which serves only the tools your skills use. Run <code>tetha ui</code> to watch every call live at <code>http://localhost:5912</code>.</li></ol>
+
+      <h2 id="d-yaml">tetha.yaml reference</h2>
+      <table class="stack"><thead><tr><th>Key</th><th>Type</th><th>What it does</th></tr></thead><tbody id="yamlRef"></tbody></table>
+      <div class="code"><pre id="dqy"></pre><button class="cp" data-copy="dqy">Copy</button></div>
+
+      <h2 id="d-modes">Modes</h2>
+      <div class="cards3">
+        <div class="cardx"><h3>gateway</h3><p>Default. Every agent gets one MCP entry, <code>tetha mcp</code>. Tetha connects to your real servers, filters tools and applies policy.</p></div>
+        <div class="cardx"><h3>passthrough</h3><p>Writes each server straight into each agent's native config. No proxy, no policy. Useful for debugging.</p></div>
+        <div class="cardx"><h3>wrap</h3><p>Like gateway, but generated files live in <code>~/.tetha/workspaces/&lt;project&gt;</code> so your repo stays clean.</p></div>
+      </div>
+
+      <h2 id="d-agents">Supported agents</h2>
+      <p>Six agents are supported today. More are on the <a href="#changelog">roadmap</a>.</p>
+      <table class="stack"><thead><tr><th>Agent</th><th>MCP config</th><th>Rules / skills</th></tr></thead><tbody id="agentRef"></tbody></table>
+
+      <h2 id="d-cmds">Commands</h2>
+      <table class="stack"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody id="cmdRef"></tbody></table>
+
+      <h2 id="d-policy">Policy and budget</h2>
+      <p><code>policy.deny</code> blocks a tool for every agent. <code>policy.approve</code> pauses the call until you confirm it in the terminal or dashboard. <code>policy.budget</code> caps the tokens spent on tool schemas; tools past the budget are loaded on first use.</p>
+      <div class="code"><pre id="dqp">policy:
+  deny: [postgres.drop_table]
+  approve: [github.comment, slack.post]
+  budget: 4000</pre><button class="cp" data-copy="dqp">Copy</button></div>
+
+      <h2 id="d-secrets">Secrets</h2>
+      <p>Never write tokens into tetha.yaml. Use <code>${NAME}</code> placeholders; Tetha reads the value from your environment, or from <code>tetha secret set NAME</code>, which stores it in <code>~/.tetha/secrets</code> readable only by you. <code>tetha doctor</code> fails on any plain-text secret.</p>
+      <p class="note">Something missing? <a data-x href="https://x.com/tethadev" target="_blank" rel="noopener">Ask us on X</a>.</p>
+    </div>
+  </div></section>
+</div>
+
+<div class="view" id="v-skills" hidden>
+  <section class="band vhead"><div class="wrap"><p class="crumb"><a href="#top">Home</a> / Skills</p><h1>Skill registry</h1><p class="lead">Reusable skills you can add with one command. Every skill is scanned by the sanitizer before it installs.</p>
+  <div class="row"><span class="badge" id="regSrc">loading…</span><a class="act o" style="display:inline-flex;align-items:center;text-decoration:none" data-x href="https://x.com/tethadev" target="_blank" rel="noopener">Submit a skill</a></div></div></section>
+  <section class="band"><div class="wrap">
+    <div class="row"><input class="inp" id="skq" placeholder="Search skills or tools, e.g. slack" aria-label="Search skills"><select class="inp" id="skf" aria-label="Filter by server"><option value="">All servers</option></select></div>
+    <div class="skgrid" id="skgrid"></div>
+  </div></section>
+</div>
+
+<div class="view" id="v-changelog" hidden>
+  <section class="band vhead"><div class="wrap"><p class="crumb"><a href="#top">Home</a> / Changelog</p><h1>Changelog and roadmap</h1><p class="lead">What has shipped, what is being built now, and what comes next. Release notes for every Tetha version.</p></div></section>
+  <section class="band"><div class="wrap">
+    <h2>Roadmap</h2>
+    <div class="road" id="road"></div>
+    <h2 style="margin-top:56px">Releases</h2>
+    <div id="rel"></div>
+  </div></section>
+</div>
+
+<div class="view" id="v-security" hidden>
+  <section class="band vhead"><div class="wrap"><p class="crumb"><a href="#top">Home</a> / Security</p><h1>Security and privacy</h1><p class="lead">Tetha sits between your agents and your tools, so it is built to keep secrets local and stop risky calls before they run.</p></div></section>
+  <section class="band"><div class="wrap">
+    <div class="cards3">
+      <div class="cardx"><h3>Secrets stay on your machine</h3><p>tetha.yaml only holds <code>${NAME}</code> placeholders. Values come from your environment or <code>~/.tetha/secrets</code> and are never written to generated files.</p></div>
+      <div class="cardx"><h3>No telemetry</h3><p>Tetha sends no usage data. It only contacts the MCP servers you declare, plus tetha.dev or GitHub when you add or lock a skill.</p></div>
+      <div class="cardx"><h3>Pinned and verified</h3><p>tetha.lock records the commit and sha256 of every skill. If a skill no longer matches its checksum, its instructions are not installed until you run <code>tetha lock</code> again.</p></div>
+    </div>
+    <h2 style="margin-top:48px">What the sanitizer blocks</h2>
+    <p class="lead">Every skill is scanned before install. A single match blocks it. You can try these rules live: open the playground and run <code>tetha add shady-deploy</code>.</p>
+    <table class="stack"><thead><tr><th>Rule</th><th>Why</th></tr></thead><tbody id="sanRef"></tbody></table>
+    <h2 style="margin-top:48px">Runtime protection</h2>
+    <ul class="ticks"><li>Denied tools never reach the agent, from any agent or from the CLI.</li><li>Tools in <code>policy.approve</code> wait for a human yes.</li><li>Only tools that a skill declares are exposed; everything else on a server stays hidden.</li><li>Every call is logged locally with latency and size so you can audit what ran.</li></ul>
+    <h2 style="margin-top:48px">Report a vulnerability</h2>
+    <p>Please report privately by email to <a href="mailto:hello@tetha.dev">hello@tetha.dev</a> or through <a data-x href="https://x.com/tethadev" target="_blank" rel="noopener">a direct message to @tethadev on X</a>, rather than a public issue.</p>
+  </div></section>
+</div>
+
+<footer class="band foot">
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a class="logo" href="#top" style="font-size:19px"><svg width="28" height="28"  aria-hidden="true"   viewBox="0 0 40 40"><defs><linearGradient id="bT2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0b4f4a"/></linearGradient><linearGradient id="wT2" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="32"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9fffa"/></linearGradient><radialGradient id="kT2" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff1c2"/><stop offset=".55" stop-color="#ffd166"/><stop offset="1" stop-color="#e0a100"/></radialGradient></defs><rect width="40" height="40" rx="11" fill="url(#bT2)"/><rect x=".6" y=".6" width="38.8" height="38.8" rx="10.4" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.2"/><g fill="none" stroke="#063532" stroke-opacity=".35" transform="translate(.6 .9)"><path d="M10 12.5h20" stroke-width="4.2" stroke-linecap="round"/><path d="M20 12.5v12.5c0 3.2 2.4 5 5.2 5 2.4 0 3.8-1.6 3.8-3.4" fill="none" stroke-width="4.2" stroke-linecap="round"/></g><g fill="none" stroke="url(#wT2)"><path d="M10 12.5h20" stroke-width="4.2" stroke-linecap="round"/><path d="M20 12.5v12.5c0 3.2 2.4 5 5.2 5 2.4 0 3.8-1.6 3.8-3.4" fill="none" stroke-width="4.2" stroke-linecap="round"/></g><circle cx="29.6" cy="27.2" r="3.9" fill="#063532" fill-opacity=".22"/><circle cx="29" cy="26.6" r="3.6" fill="url(#kT2)" stroke="#0b4f4a" stroke-width="1"/></svg>tetha</a><p>Open-source capability manager and MCP gateway for AI coding agents.</p></div>
+      <div><h4>Product</h4><a href="#playground">Playground</a><a href="#try">Terminal</a><a href="#install">Install</a><a href="#features">Features</a></div>
+      <div><h4>Resources</h4><a href="#docs">Docs</a><a href="#skills">Skills</a><a href="#changelog">Changelog</a><a href="#security">Security</a><a href="#faq">FAQ</a></div>
+      <div><h4>Community</h4><div class="ficons"><a data-x href="https://x.com/tethadev" target="_blank" rel="noopener" class="fx" aria-label="Tetha on X" title="X"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor" style="vertical-align:-2px"><path d="M17.75 3h3.07l-6.71 7.67L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.18-8.2L2 3h6.33l4.38 5.79L17.75 3zm-1.08 16.18h1.7L7.4 4.73H5.58l11.09 14.45z"/></svg></a><a data-gh href="https://github.com/tethadev" target="_blank" rel="noopener" class="fx" aria-label="Tetha on GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor" style="vertical-align:-2px"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a><a href="mailto:hello@tetha.dev" class="fx" aria-label="Email Tetha" title="hello@tetha.dev"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></a></div><a href="mailto:hello@tetha.dev" class="fmail">hello@tetha.dev</a></div>
+    </div>
+    <div class="fbot"><span>© 2026 Tetha contributors</span><a href="https://github.com/tethadev/tetha/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></div>
+  </div>
+</footer>
+<div class="sheet" id="sheet" hidden><div class="sbg" id="sbg"></div><div class="scard" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><h3 id="shT"></h3><button class="act l" id="shX">Close</button></div><div id="shB"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

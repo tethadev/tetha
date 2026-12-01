@@ -1,0 +1,27 @@
+#!/bin/sh
+# Tetha installer: curl -fsSL https://tetha.dev/install | sh
+set -e
+VERSION="0.1.0"
+URL="https://tetha.dev/tetha-cli-$VERSION.tgz"
+say() { printf '%s\n' "$1"; }
+if ! command -v node >/dev/null 2>&1; then
+  say "Tetha needs Node.js 18.17 or newer. Install it from https://nodejs.org, then run this again."; exit 1
+fi
+MAJOR=$(node -p 'process.versions.node.split(".")[0]')
+if [ "$MAJOR" -lt 18 ]; then say "Tetha needs Node.js 18.17 or newer (you have $(node -v))."; exit 1; fi
+if ! command -v npm >/dev/null 2>&1; then say "npm was not found. It ships with Node.js; reinstall Node from https://nodejs.org."; exit 1; fi
+say "Installing Tetha $VERSION..."
+if npm install -g "$URL" >/dev/null 2>&1; then
+  BIN="tetha"
+else
+  say "No permission for a global install. Installing into ~/.tetha/npm instead..."
+  npm install -g --prefix "$HOME/.tetha/npm" "$URL" >/dev/null
+  BIN="$HOME/.tetha/npm/bin/tetha"
+  say ""
+  say "Add Tetha to your PATH (then open a new terminal):"
+  say "  echo 'export PATH=\"\$HOME/.tetha/npm/bin:\$PATH\"' >> ~/.profile"
+fi
+say ""
+say "Tetha $("$BIN" --version) installed."
+say "Next:  cd your-project && tetha init && tetha doctor && tetha install"
+say "Docs:  https://tetha.dev/#docs"
